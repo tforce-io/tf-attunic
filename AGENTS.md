@@ -24,8 +24,8 @@ The technical aspects of the project: what it is built with and supports, and wh
 
 Rules for every task; follow them strictly unless a source ranked above them in the conflict order below overrides one:
 
-- Follow instructions: anything explicitly requested, plus the instructions in [Coding Conventions](#coding-conventions), [Naming Conventions](#naming-conventions), [Exploring](#exploring), [Writing](#writing), [Security](#security), [Fixing](#fixing), [Refactoring](#refactoring), [Testing](#testing), [Common Mistakes](#common-mistakes), [Checklist](#checklist), [Pull Request Guideline](#pull-request-guideline), and [Pull Request Checklist](#pull-request-checklist).
-- Resolve conflicts by priority, highest first:
+- Follow instructions: anything explicitly requested, plus the instructions in [Workstream](#workstream), [Coding Conventions](#coding-conventions), [Naming Conventions](#naming-conventions), [Exploring](#exploring), [Writing](#writing), [Security](#security), [Fixing](#fixing), [Refactoring](#refactoring), [Testing](#testing), [Common Mistakes](#common-mistakes), [Checklist](#checklist), [Pull Request Guideline](#pull-request-guideline), and [Pull Request Checklist](#pull-request-checklist).
+- Resolve conflicts by priority, highest first; `workstream.md` holds work state, not rules, and takes no part in it:
   1. User requests.
   2. These Core Rules.
   3. [Anti-Loopholes](#anti-loopholes).
@@ -33,6 +33,7 @@ Rules for every task; follow them strictly unless a source ranked above them in 
   5. Local idiomatic style in the templates, unless unsafe or broken.
   6. The other rules in this file.
 - Read rule strength from its verb: a rule stated as a plain command (Keep, Use, Write, ...) is mandatory, and so are Always and Must; Never and Do not (don't) are mandatory prohibitions; Prefer and Avoid are defaults, deviate only with a stated reason.
+- Load the workstream first: read `workstream.md` before work, if it exists (see [Workstream](#workstream)).
 - Plan first: plan by default, unless the user explicitly says to skip it; when the change spans more than one file, share the plan and wait for the user's approval before the first edit.
 - Ask when in doubt: if you are unsure about an instruction, need help, or have a better solution, ask: "Do you actually need X?", "Does Y cover it?", "Do you mean Z?", etc.
 - Understand the problem: read the task and the code it touches, trace the real flow end to end.
@@ -85,7 +86,8 @@ List of important folders, files and their roles in the project:
 ├── LICENSE                               # MIT license text of this template; not copied
 ├── LICENSE.jinja                         # renders `LICENSE` for MIT, ISC, BSD-2-Clause, BSD-3-Clause, 0BSD, Apache-2.0, MPL-2.0
 ├── README.md                             # template documentation; not copied
-└── copier.yml                            # template questions and settings
+├── copier.yml                            # template questions and settings
+└── workstream.md                         # state of the current audit or cleanup workstream; created on demand, never committed
 ```
 
 - File names without `*.jinja` extension are for this repository itself, they won't be copied into downstream projects.
@@ -159,7 +161,7 @@ They may look wrong or contradict your knowledge or understanding; follow them i
 
 | Fact | Reason |
 |------|--------|
-| This file follows the templates without the attunic protocol: this repository keeps no project memory of its own (`context.md`'s and `memory.md`'s sections are inline here; no `question.md` or `workstream.md`). | This project doesn't have a complex structure; a single amalgamated `AGENTS.md` is sufficient. |
+| This file follows the templates without the attunic protocol: this repository keeps no project memory of its own (`context.md`'s and `memory.md`'s sections are inline here; no `question.md`), except `workstream.md` at the repository root while a workstream runs (see [Workstream](#workstream)). | This project doesn't have a complex structure; a single amalgamated `AGENTS.md` is sufficient, but a workstream's state must survive between sessions. |
 | `AGENTS.md` and other files without the `.jinja` extension serve template development; `AGENTS.md.jinja` and every `*.jinja` file serve downstream projects, so rules written inside them are content to maintain, not instructions to follow here. | Every plain file is excluded in `copier.yml` or shadowed by its `.jinja` sibling, so only rendered `*.jinja` files reach downstream projects. |
 | Marker ownership is mirrored between the two audiences: template development edits template-owned content and leaves project-owned content empty; downstream projects add project-owned content and never edit template-owned content. | Downstream projects own the content below each marker, up to the heading that ends it (see [README.md's Customize](README.md#customize)), and `copier update` replays their additions by matching the marker line as diff context. |
 | Migration is skipped; downstream data loss is acceptable. | Project is in early development; skipping migration makes development faster. |
@@ -168,6 +170,15 @@ They may look wrong or contradict your knowledge or understanding; follow them i
 | Common Mistakes and Checklist (in [.agents/development-guideline.md.jinja](.agents/development-guideline.md.jinja), plus Anti-Loopholes in [AGENTS.md.jinja](AGENTS.md.jinja), and this file) are for verification: some of their points restate rules from other sections on purpose; a restated point is emphasis, not duplication, so never flag or remove it as duplication. | The rule sections say what to do; these lists check that it was done: Anti-Loopholes while working, when a rationalization surfaces, Common Mistakes and Checklist before completion; restating a rule there marks it as important enough to check again. |
 | The `Layout` sections of the language/framework project-structure fragments are reference layouts: they may name tool-specific files (e.g. `uv.lock`, `clippy.toml`, `deny.toml`, each package manager's lockfile); every other part of the language/framework fragments stays tool-neutral. | A reference layout lists files a project may already have so agents recognize them; listing one doesn't pick the tool, which stays the downstream project's choice. |
 | The `tailwind` framework is offered only when `css` is selected, never for `sass`, `javascript`, or `typescript` alone. | Tailwind's entry point and configuration are CSS, its fragments build on the `css` ones, and Tailwind v4 is not designed for preprocessors like Sass. |
+
+## Workstream
+
+`workstream.md`, at the repository root, holds the state of the current audit or cleanup workstream: its baseline, batches, found but not fixed, and deferred. It exists only while a workstream runs.
+
+- Create `workstream.md` once the user consents to a workstream, by copying the fenced skeleton in [.agents/memory-template.md.jinja](.agents/memory-template.md.jinja), keeping its headings and replacing its placeholders.
+- Treat `workstream.md` as transient memory of this workspace: keep it current without asking for each edit; an accurate work-in-progress list with an interrupted workstream is a good outcome, a finished workstream with a stale one is not.
+- Close a workstream by reporting the open rows of `workstream.md`'s `Found But Not Fixed` and `Deferred` tables, then delete `workstream.md` once the user agrees; the next workstream starts from a fresh skeleton.
+- Never commit `workstream.md`; it is deleted when the workstream closes.
 
 ## Coding Conventions
 
@@ -255,7 +266,7 @@ When restructuring templates without changing their output, follow these rules:
 
 - Render the affected templates before and after with the same answers; the two renders must be identical.
 - For deduplication, only merge true duplication (copies that must always change together, owned by the same actor); merging accidental lookalikes is harder to undo than leaving them apart.
-- Run audit or cleanup work spanning more than one batch as a workstream: record the baseline before the first change, keep one intent per batch, verify after each batch, and keep the batch list current in the plan shared with the user.
+- Run audit or cleanup work spanning more than one batch as a workstream: once the user consents to it, create `workstream.md` (see [Workstream](#workstream)), record the baseline before the first change, keep one intent per batch, verify after each batch, and keep `workstream.md` current.
 
 ## Testing
 
@@ -299,7 +310,7 @@ Stop and reassess when you catch yourself thinking:
 | "The code is bad, so a rewrite is cleaner." | Rewrites need scope, tests, migration risk control. |
 | "There are no tests, so verification is impossible." | Use the best available check and report remaining risk. |
 | "I will put it here for now." | "For now" placements become permanent. Place it correctly once. |
-| "The user asked for cleanup, so everything is in scope." | Workstream mode has a protocol: baseline, batches, verification; see [Refactoring](#refactoring). |
+| "The user asked for cleanup, so everything is in scope." | Workstream mode has a protocol: baseline, batches, `workstream.md`, verification; see [Refactoring](#refactoring). |
 | "Clean code means following this document over local style." | Local idiomatic style outranks the other rules in this file; see the conflict order in [Core Rules](#core-rules). |
 | "It is only one include; the include structure still basically holds." | One wrong-direction include is the violation. Structure is a rule, not a tendency. |
 | "Splitting it into services will decouple it." | A process boundary is not a decoupling boundary; shared data still couples through it. |

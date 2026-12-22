@@ -129,7 +129,7 @@ Runtime for Copier; nothing else in this template requires it.
 
 ### Copier
 
-Template engine; version floor `>= 9.0.0` (declared in `copier.yml`). Template versions resolve from PEP 440-compliant Git tags (e.g. `v1.0.0`); previous answers are replayed from `.copier-answers.yml`, which must never be edited manually.
+Template engine; version floor `>= 9.18.0` (declared in `copier.yml`). Template versions resolve from PEP 440-compliant Git tags (e.g. `v1.0.0`); previous answers are replayed from `.copier-answers.yml`, which must never be edited manually.
 
 - Install:
   ```sh

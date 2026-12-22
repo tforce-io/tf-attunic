@@ -1,4 +1,4 @@
-_min_copier_version: "9.0.0"
+_min_copier_version: "9.18.0"
 
 # Exclude patterns are matched against rendered destination paths, not
 # template source paths. This repository's own AGENTS.md, CLAUDE.md, and
@@ -12,12 +12,13 @@ _exclude:
   - "~*"
   - "*.py[co]"
   - "__pycache__"
-  - "copier.yml"
-  - "copier.yaml"
-  - "README.md"
   - "frameworks"
   - "languages"
   - "licenses"
+  - "README.md"
+  - "copier.yml"
+  - "copier.yaml"
+  - workstream.md
   - |
       {% if license == 'None' %}
       LICENSE

@@ -8,11 +8,23 @@ indent_style = {{ indent_style }}
 insert_final_newline = true
 trim_trailing_whitespace = true
 
+[{.agents/**,.attunic/**}]
+charset = utf-8
+
+[{.copier-answers.yml,.editorconfig,.gitignore,AGENTS.md,CLAUDE.md,COPYING,COPYING.LESSER,LICENSE}]
+charset = utf-8
+
+[*.json]
+charset = utf-8
+
 [{Makefile,makefile,GNUmakefile,*.mk}]
 indent_style = tab
 
 [*.md]
 indent_style = space
+
+[*.toml]
+charset = utf-8
 
 [*.{yaml,yml}]
 indent_style = space

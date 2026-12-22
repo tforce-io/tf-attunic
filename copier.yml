@@ -95,7 +95,7 @@ frameworks:
 
 charset:
   type: str
-  help: "Which charset should .editorconfig declare for all files?"
+  help: "Which charset should .editorconfig declare for files whose owner defines none?"
   choices:
     - utf-8
     - utf-8-bom

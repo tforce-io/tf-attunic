@@ -277,7 +277,7 @@ When verifying a change with `copier copy` renders (see [Supporting Tools](#supp
 - Cover answer boundaries, not just the defaults: `license` `None`, `license_header` `None`, no frameworks, `typescript` without `javascript`, `sass` without `css`, several languages at once, and an invalid answer each changed validator must reject.
 - Keep renders reproducible: pass every answer with `--data` (or `--data-file`) and `--defaults`, into a fresh scratch folder.
 - Inspect the generated files, not just the template diff.
-- Never drop an answer set because its render fails or looks wrong: fix the template, or report the conflict and stop.
+- Never drop an answer set because its render fails or looks wrong: fix the template, or report the conflict and stop. The only exception is an answer set the task's intended `copier.yml` change invalidates, such as one using a removed choice: update or remove it, and name it in the report.
 
 ## Common Mistakes
 

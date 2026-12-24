@@ -41,7 +41,7 @@
 - In a binary, collect errors into one dynamic error type (such as `Box<dyn std::error::Error>`) with added context; do not invent a parallel enum the binary never matches on.
 - Preserve the source error through `std::error::Error::source`; never format it away into a plain `String`.
 - Write `Display` error messages lowercase, without trailing punctuation; they are composed into larger messages.
-- Never call `.unwrap()` or `.expect()` on a path reachable from library code; return the `Result`/`Option` to the caller instead.
+- Never call `.unwrap()` or `.expect()` in library code on a value that can be absent or fail at runtime; return the `Result`/`Option` to the caller instead, and reserve `.expect()` for an invariant the code guarantees, with a message saying why it holds.
 <!-- Project-specific / Rust-Errors -->
 
 ### Rust-Concurrency

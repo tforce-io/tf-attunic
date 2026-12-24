@@ -27,7 +27,7 @@
 
 ### Rust-Functions
 
-- Borrow (`&T`, `&mut T`) by default; clone only where ownership must move, or the type is `Copy` and cheap.
+- Borrow (`&T`, `&mut T`) by default; take a parameter by value where the function needs ownership or the type is `Copy` and cheap, and clone only where two owners each need the value.
 <!-- Project-specific / Rust-Functions -->
 
 ### Rust-Comments

@@ -16,7 +16,7 @@ TypeScript files also follow the JavaScript section; where the two conflict, the
 
 ### TypeScript-Packages
 
-- Use `import type` (or `import { type ... }`) for type-only imports, so erased imports never turn into runtime dependencies; keep `verbatimModuleSyntax` enabled, and propose it where it is off instead of turning it on unasked.
+- Use `import type` (or `import { type ... }`) for type-only imports, so erased imports never turn into runtime dependencies; where the project emits ES modules, keep `verbatimModuleSyntax` enabled, and propose it where it is off instead of turning it on unasked (it rejects `import`/`export` syntax in a file emitted as CommonJS).
 - Use `paths` aliases only where the project defines them, written relative to the tsconfig; never introduce `baseUrl` for them.
 - Keep `.d.ts` files for ambient declarations; keep types for your own code beside that code.
 <!-- Project-specific / TypeScript-Packages -->
@@ -44,13 +44,12 @@ TypeScript files also follow the JavaScript section; where the two conflict, the
 ### TypeScript-Comments
 
 - Write doc comments in JSDoc format.
-- Refer to [TypeScript JSDoc Reference](https://www.typescriptlang.org/docs/handbook/jsdoc-supported.html) for supported tags.
 <!-- Project-specific / TypeScript-Comments -->
 
 ### TypeScript-Errors
 
 - Treat `catch (error)` as `unknown`: narrow it with `instanceof` before reading anything from it.
-- Return expected outcomes as a discriminated union (`{ ok: true; value: T } | { ok: false; reason: Reason }`), and keep `throw` for genuine failures.
+- Return plain absence as `T | undefined`, and any other expected outcome as a discriminated union (`{ ok: true; value: T } | { ok: false; reason: Reason }`); keep `throw` for genuine failures.
 - Validate external data at the boundary with a schema, and derive the type from the schema; a cast validates nothing.
 <!-- Project-specific / TypeScript-Errors -->
 

@@ -23,7 +23,7 @@
 ### Rust-Testing
 
 - Put unit tests beside their code in `#[cfg(test)] mod tests`; put tests of the public API under `tests/`.
-- Name a test for the behavior it proves (`rejects_empty_input`), and assert on `Result`/`Option` values with a pattern match, not `.unwrap()` on the tested path.
+- Name a test for the behavior it proves (`rejects_empty_input`); call `.unwrap()` or `.expect()` on a value that must be present for it to pass, and assert on the error with a pattern match where it proves a failure.
 - Reserve `#[should_panic]` for a panic the function's contract promises; never use it to paper over an untested `Result` path.
 <!-- Project-specific / Rust-Testing -->
 

@@ -4,7 +4,7 @@
 
 - Keep `main()` functions thin: parse flags/config, wire dependencies, then delegate to `internal/` packages.
 - Code that should never be imported by other projects belongs under `internal/`.
-- Only put code under `pkg/` if it's meant to be a public, importable API.
+- Keep a public, importable package at the module root or in a folder below it; use `pkg/` only where the module already does, and only for such packages.
 - Group files within a package by responsibility, not by type.
 - Keep test files (`_test.go`) alongside the code they test, in the same package or a `_test` package for black-box tests.
 - Mirror the module's existing layout (`internal/`, `pkg/`, or flat) instead of introducing a second convention.
@@ -51,5 +51,5 @@ Notes for declaring architecture layers in the `Layer Dependencies` section of `
 | transport | internal/\<app\>/transport | application, domain | SQL, external clients |
 
 - `pkg/` is a public boundary for other modules; keep application-internal architecture layer types out of it.
-- Check manually: reading imports or `go list -deps ./...` must never show an inner package importing an outer one.
+- Check manually: `go list -deps` on an inner architecture layer (e.g. `./internal/<app>/domain/...`) must never list a package of an outer one.
 <!-- Project-specific / Go-Layer Dependencies -->

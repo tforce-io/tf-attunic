@@ -24,7 +24,7 @@
 
 ### Go-Types
 
-- Accept an interface as a parameter, return a concrete struct; declare the interface at the consumer that needs it, never beside the implementation.
+- Accept an interface as a parameter, return a concrete type, and declare the interface at the consumer that needs it; return an interface, or declare it beside its implementations, only where the interface is itself the product (e.g. `hash.Hash`).
 - Guard a type whose zero value is unsafe to use behind a constructor (`NewX`); document the zero value when it is safe.
 <!-- Project-specific / Go-Types -->
 
@@ -47,7 +47,7 @@
 - Return `(T, error)` rather than a sentinel zero value standing in for failure.
 - Report an expected miss with the comma-ok form `(T, bool)` when absence is the only other outcome, and with an exported sentinel error (`ErrNotFound`) matched by `errors.Is` when the call can also fail for other reasons.
 - Write error strings lowercase, without trailing punctuation; they are composed into larger messages.
-- Check every returned error where it is returned; assigning one to `_` outside a test is a defect, not a shortcut.
+- Check every returned error where it is returned; assigning one to `_` outside a test is a defect, unless the call is documented never to fail (e.g. `(*bytes.Buffer).Write`) and a comment says so.
 <!-- Project-specific / Go-Errors -->
 
 ### Go-Concurrency

@@ -2,7 +2,7 @@
 
 ### JavaScript-Guideline
 
-- Keep sources under `src/`, one module per concept.
+- Keep sources under `src/`, one module per concept; follow the project's existing layout where it already uses another.
 - Keep entry points (`src/main.js`, `server.js`, a CLI's `bin/`) thin: read configuration, compose, start.
 - In a workspace monorepo (npm, yarn, pnpm, or bun), keep shared tooling at the repository root and give each package under `packages/` its own `package.json` and `src/`.
 - Put tests beside their module (`order.test.js`) or under `test/` mirroring `src/`, whichever the project already does.

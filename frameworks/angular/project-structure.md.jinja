@@ -28,8 +28,9 @@ Notes for declaring architecture layers in the `Layer Dependencies` section of `
 
 - For code built on Angular, this suggestion replaces the TypeScript one: the architecture layer names are the same, with the delivery layer split out of `adapters` as `ui`.
 - Components, directives, and pipes are the delivery layer: they render and adapt, they do not decide.
-- Business rules are plain TypeScript classes or functions with no `@angular/*` import; declare a repository interface there and implement it in a service that injects `HttpClient`.
-- Guards, interceptors, and resolvers depend on the application layer's interfaces, never the reverse.
+- Business rules are plain TypeScript classes or functions with no `@angular/*` import.
+- Declare a repository port beside them as an abstract class, since Angular can't inject by an interface, which TypeScript erases; implement it in a service that injects `HttpClient`, and bind it with `useClass` in `src/main.ts`.
+- Guards, interceptors, and resolvers depend on the application layer's ports, never the reverse.
 - Check manually: read the imports of changed files; an inner module importing an outer one is a violation.
 - Prefer passing dependencies in (constructor or `inject()`) over module-level singletons, so an architecture layer boundary can be substituted in tests.
 

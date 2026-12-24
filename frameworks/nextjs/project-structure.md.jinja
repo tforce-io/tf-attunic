@@ -2,11 +2,11 @@
 
 ### Next.js-Guideline
 
-- Follow this structure instead of the React one for code built on Next.js.
+- Follow this structure over the React one for code built on Next.js; keep the React one's `components/`, `features/`, and `hooks/` folders, at the root or under `src/`, beside `app/`.
 - Keep routing under `app/` (or `src/app/`): the folder path sets the URL, with `page` for a route's UI, `layout` for the shell shared by a segment and its children, and `route` for a Route Handler.
 - Use a segment's `loading`, `error`, and `not-found` files as its Suspense and error boundaries.
 - Keep Server Actions (`'use server'`) in `actions/` folders or `*.actions.ts` files.
-- Keep plain business and data modules under `lib/` (or `src/lib/`), shared by pages, layouts, and Route Handlers; no JSX or route-only exports there.
+- Keep data access, external clients, and shared utilities under `lib/` (or `src/lib/`), shared by pages, layouts, and Route Handlers; no business rules, JSX, or route-only exports there.
 - Keep one request boundary (`proxy.ts` or `middleware.ts`) at the project root, or under `src/` beside `app/`.
 <!-- Project-specific / Next.js-Guideline -->
 
@@ -23,7 +23,7 @@
 │   └── api/<resource>/
 │       └── route.js|ts        # Route Handler: HTTP methods for a URL, no UI
 ├── actions/                   # Server Actions (or *.actions.ts files)
-├── lib/ (or src/lib/)         # plain business and data modules; no JSX
+├── lib/ (or src/lib/)         # data access, external clients, and utilities; no business rules, no JSX
 ├── public/                    # static assets served as they are
 ├── instrumentation.js|ts      # monitoring and OpenTelemetry setup
 ├── next.config.js|ts          # Next.js configuration
@@ -37,7 +37,7 @@ Notes for declaring architecture layers in the `Layer Dependencies` section of `
 
 - For code built on Next.js, this suggestion replaces the JavaScript, TypeScript, and React ones: the architecture layer names are the same, without `main`, since the framework owns the entry point and `ui` is the outermost architecture layer.
 - `app/` and the request boundary are the delivery layer: they adapt; they do not decide.
-- Business rules move out of `lib/` into plain modules with no `next/*` or React import; declare a repository or gateway interface there and implement it in `lib/`.
+- Business rules live in plain modules outside `lib/`, with no `next/*` or React import; declare a repository or gateway interface there and implement it in `lib/`.
 - Route Handlers and Server Actions call the application layer; they never embed the rule they expose.
 - Check manually: read the imports of changed files; an inner module importing an outer one is a violation.
 - Prefer passing dependencies in over module-level singletons, so an architecture layer boundary can be substituted in tests.
@@ -46,6 +46,6 @@ Notes for declaring architecture layers in the `Layer Dependencies` section of `
 |--------------------|--------------|------------|--------------------|
 | domain | src/domain | itself | framework types, database, HTTP |
 | application | src/application | domain | HTTP handlers, framework types |
-| adapters | src/lib, src/server; elsewhere, modules that call `fetch` or another external client | application (its ports), domain | business rules, JSX |
-| ui | app, src/app; elsewhere, Server Actions and the request boundary | application, adapters, domain | business rules, SQL, external clients |
+| adapters | lib, src/lib; elsewhere, modules that call `fetch` or another external client | application (its ports), domain | business rules, JSX |
+| ui | app, src/app; elsewhere, components, hooks, Server Actions, and the request boundary | application, adapters, domain | business rules, SQL, external clients |
 | <!-- Project-specific / Next.js-Layer Dependencies --> | | | |

@@ -4,7 +4,8 @@
 
 - Keep one partial (`_card.scss`) per concept: one component, one set of tokens, one set of mixins; never a `_helpers.scss` collecting unrelated mixins.
 - Keep partials under the project's style root, mirroring how components are organized; keep a component's partial beside the component when the project co-locates styles.
-- Keep an entry point (`main.scss`, `app.scss`) to `@use` and `@forward` rules and the `@layer` order; it declares the build and holds no style rules.
+- Keep an entry point (`main.scss`, `app.scss`) to `@use` and `@forward` rules; it declares the build and holds no style rules.
+- Declare the `@layer` order in a partial of its own (`_layers.scss`) that every entry point loads first: Sass emits an entry point's own rules after those of the partials it loads, and a layer ranks by its first appearance.
 <!-- Project-specific / Sass-Guideline -->
 
 ### Sass-Layout

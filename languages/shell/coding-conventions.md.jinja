@@ -14,7 +14,6 @@ The rules below assume Bash. In a POSIX `sh` script (`#!/bin/sh`), use `[ ]` ins
 
 ### Shell-Packages
 
-- Keep reusable functions in `lib/*.sh`, loaded with `source`.
 - Guard a sourced library against double-sourcing (`[[ -n "${MYLIB_SOURCED:-}" ]] && return; readonly MYLIB_SOURCED=1`).
 - Never `export` a variable a sourced library does not document as its interface; keep the rest local to the sourcing script.
 <!-- Project-specific / Shell-Packages -->

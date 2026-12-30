@@ -4,7 +4,7 @@ TypeScript files also follow the JavaScript section; where the two conflict, the
 
 ### TypeScript-Formats
 
-- Keep imports single-line-per-module and grouped in sections: runtime built-ins, then third-party, then local, then relative, separated by a blank line.
+- Keep imports to one statement per module, wrapped over several lines where long (a separate `import type` is fine), and grouped in sections: runtime built-ins, then third-party, then local, then relative, separated by a blank line.
 <!-- Project-specific / TypeScript-Formats -->
 
 ### TypeScript-Names
@@ -18,19 +18,19 @@ TypeScript files also follow the JavaScript section; where the two conflict, the
 
 - Use `import type` (or `import { type ... }`) for type-only imports, so erased imports never turn into runtime dependencies; where the project emits ES modules, keep `verbatimModuleSyntax` enabled, and propose it where it is off instead of turning it on unasked (it rejects `import`/`export` syntax in a file emitted as CommonJS).
 - Use `paths` aliases only where the project defines them, written relative to the tsconfig; never introduce `baseUrl` for them.
-- Keep `.d.ts` files for ambient declarations; keep types for your own code beside that code.
+- Use `.d.ts` files only for ambient declarations.
 <!-- Project-specific / TypeScript-Packages -->
 
 ### TypeScript-Types
 
 - Keep `strict`, `noUncheckedIndexedAccess`, and `noImplicitOverride` enabled, and propose any that are off instead of turning them on unasked; never relax a compiler flag to silence an error.
 - Use classes when state and behavior belong together, plain types and functions otherwise; prefer composition over inheritance.
-- Use `private` visibility modifiers, never `#private` fields.
 - Mark fields `readonly`, and type inputs as `readonly T[]`, wherever nothing mutates them; freeze literal collections with `as const`.
 - Use `type` for unions and intersections; use `interface` for `extends`/`implements` contracts.
 - Model alternatives as discriminated unions, and end every `switch` over one with a `never` exhaustiveness check.
 - Use `satisfies` to check a literal against a type without widening it.
 - Brand identifiers that must not mix: `type OrderId = string & { readonly __brand: "OrderId" }`.
+- Prefer the `private` modifier to `#private` fields, except where a field must stay private at runtime (e.g. from plain JavaScript callers or serialization).
 - Prefer literal unions or `as const` objects to `enum`; under `erasableSyntaxOnly` or a runtime's type stripping, write no `enum`, `namespace`, or parameter properties.
 - Never use `any`; take `unknown` and narrow it before use, and confine an unavoidable `any` to one adapter, with the reason beside it.
 - Never suppress the type checker with `@ts-ignore` or `@ts-nocheck`; fix the types, or use a narrowly scoped `@ts-expect-error` with a *why* comment.

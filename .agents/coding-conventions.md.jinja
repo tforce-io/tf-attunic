@@ -81,6 +81,7 @@ When a language's established idiom contradicts a principle below, follow the id
 
 - Give every concurrent task an owner that can wait for it or cancel it; never start one that nothing can stop.
 - Keep shared mutable state to a minimum; hold a lock as briefly as possible, and never across a suspension point.
+- Cap how many concurrent tasks run at once where their number depends on input; without a cap, a large input can exhaust memory, connections, or the service the tasks call.
 - Treat every suspension point as a place where shared state can change; re-check invariants after it.
 - Never block an event loop or async runtime with blocking I/O or long computation; hand it to an async API, a worker, or a blocking-task pool.
 <!-- Project-specific / Concurrency -->

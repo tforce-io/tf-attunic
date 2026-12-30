@@ -21,7 +21,7 @@
 } %}
 {%- set comment_languages = languages | select('in', line_comment_tokens) | list %}
 {%- set block_comment_languages = languages | select('in', block_comment_tokens) | list %}
-- The header text below is plaintext; when writing it into a code file, prefix every line with the file language's line-comment token{{ ':' if comment_languages else '.' }}
+- The header text below is plaintext; when writing it into a code file, prefix every line with the file language's line-comment token and a space, and an empty line with the token alone{{ ':' if comment_languages else '.' }}
 {%- for language in comment_languages %}
   - `{{ language }}`: `{{ line_comment_tokens[language] }}`
 {%- endfor %}

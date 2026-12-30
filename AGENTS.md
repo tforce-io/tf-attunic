@@ -30,8 +30,9 @@ Rules for every task; follow them strictly unless a source ranked above them in 
   2. These Core Rules.
   3. [Anti-Loopholes](#anti-loopholes).
   4. [Confirmed Facts](#confirmed-facts).
-  5. Local idiomatic style in the templates, unless unsafe or broken.
-  6. The other rules in this file.
+  5. [Technical Specifications](#technical-specifications), [Layout](#layout), [Layer Dependencies](#layer-dependencies), [Supporting Tools](#supporting-tools), and [Workstream](#workstream).
+  6. Local idiomatic style in the templates, unless unsafe or broken.
+  7. The other rules in this file.
 - Read rule strength from its verb: a rule stated as a plain command (Keep, Use, Write, ...) is mandatory, and so are Always and Must; Never and Do not (don't) are mandatory prohibitions; Prefer and Avoid are defaults, deviate only with a stated reason.
 - Load the workstream first: read `workstream.md` before work, if it exists (see [Workstream](#workstream)).
 - Plan first: plan by default, unless the user explicitly says to skip it; when the change spans more than one file, share the plan and wait for the user's approval before the first edit.
@@ -116,6 +117,8 @@ List of documented exceptions:
 
 | What | Why | Revisit-if |
 |------|-----|------------|
+| `.agents/license-header.md.jinja` holds each language's comment tokens (`line_comment_tokens`, `block_comment_tokens`). | They are one or two short tokens per language, and only this template reads them; a fragment per language would cost more than the map. | Another template needs a comment token. |
+| `.gitignore.jinja`, `.agents/coding-conventions.md.jinja`, and `.agents/development-guideline.md.jinja` each hold the same `base_languages` map (`typescript` on `javascript`, `sass` on `css`). | The map decides which fragments each of them includes, and an included fragment can't pass a variable back to the template that includes it; change the three copies together. | Another template needs the map; then define it once under `languages/` and load it with Jinja's `import`. |
 
 ## Supporting Tools
 
@@ -168,7 +171,7 @@ They may look wrong or contradict your knowledge or understanding; follow them i
 | `.editorconfig`'s `[*]` default is set by the `charset`, `indent_style`, and `indent_size` answers, whose defaults (`utf-8`, `tab`, `2`) are this template's proposal; each default applies to anything whose owner defines no such rule, so every `indent_style` or `indent_size` a language or format owner defines (official style guide, official formatter, or spec), and every UTF-8 encoding an owner mandates, must be declared explicitly in its own section, even when it equals the default; every file this template generates, Sass stylesheets, and shell scripts are declared `charset = utf-8` as well. | Owner rules take priority, and declaring them explicitly prevents mistakes and keeps them intact when a downstream project changes the default; Copier writes the generated files as UTF-8, Dart Sass, the only maintained Sass implementation, reads only UTF-8, and a BOM or UTF-16 before `#!` stops the kernel from running a script's interpreter. |
 | License text in [./licenses](./licenses) is safe to skip checking for most tasks. | It is canonical license text. |
 | Common Mistakes and Checklist (in [.agents/development-guideline.md.jinja](.agents/development-guideline.md.jinja), plus Anti-Loopholes in [AGENTS.md.jinja](AGENTS.md.jinja), and this file) are for verification: some of their points restate rules from other sections on purpose; a restated point is emphasis, not duplication, so never flag or remove it as duplication. | The rule sections say what to do; these lists check that it was done: Anti-Loopholes while working, when a rationalization surfaces, Common Mistakes and Checklist before completion; restating a rule there marks it as important enough to check again. |
-| The `Layout` sections of the language/framework project-structure fragments are reference layouts: they may name tool-specific files (e.g. `uv.lock`, `clippy.toml`, `deny.toml`, each package manager's lockfile); every other part of the language/framework fragments stays tool-neutral. | A reference layout lists files a project may already have so agents recognize them; listing one doesn't pick the tool, which stays the downstream project's choice. |
+| Two parts of the language/framework fragments may name tool-specific files: the `Layout` sections of the project-structure fragments, which are reference layouts (e.g. `uv.lock`, `clippy.toml`, `deny.toml`, each package manager's lockfile), and the `.gitignore.jinja` fragments (e.g. `.eslintcache`, `.ruff_cache/`, `.yarn/*`); every other part stays tool-neutral. | A reference layout lists files a project may already have so agents recognize them, and an ignore pattern keeps files a tool may leave behind out of Git; naming one doesn't pick the tool, which stays the downstream project's choice. |
 | The `tailwind` framework is offered only when `css` is selected, never for `sass`, `javascript`, or `typescript` alone. | Tailwind's entry point and configuration are CSS, its fragments build on the `css` ones, and Tailwind v4 is not designed for preprocessors like Sass. |
 
 ## Workstream
@@ -208,7 +211,7 @@ Template authoring conventions for this repository:
 
 - Use one word per concept across templates and docs; never one word for two concepts (e.g. *fragment* always means an included, never-copied file under `languages/`, `frameworks/`, or `licenses/`).
 - Name markers uniquely within their file after the section they close: `<!-- Project-specific / <Section> -->`.
-- Name a fragment's section headings and markers `<Name>-<Section>`, where `<Name>` is the language or framework name as in the fragment's top heading (e.g. `Go-Errors`, `Angular-Hooks`); the heading text and the marker text are identical, spaces included.
+- Name a fragment's section headings and markers `<Name>-<Section>`, where `<Name>` is the language or framework name as in the fragment's top heading (e.g. `Go-Errors`, `React-Hooks`); the heading text and the marker text are identical, spaces included.
 - Name template files after the generated file with the `.jinja` suffix (e.g. `AGENTS.md.jinja` renders `AGENTS.md`).
 - Name language folders with the lowercase codes listed in the `languages` choices in `copier.yml`: `css`, `go`, `javascript`, `php`, `powershell`, `python`, `rust`, `sass`, `shell`, `swift`, `typescript`, `text`.
 - Name framework folders with the lowercase codes listed in the `frameworks` choices in `copier.yml`: `angular`, `express`, `nestjs`, `nextjs`, `react`, `tailwind`.
@@ -273,7 +276,7 @@ When restructuring templates without changing their output, follow these rules:
 When verifying a change with `copier copy` renders (see [Supporting Tools](#supporting-tools)), follow these rules:
 
 - Render from the working tree with `--vcs-ref=HEAD`; without it, Copier renders the latest tag and the change is not in the output.
-- Check at least three expectations in the generated files for each changed behavior, spread across renders as needed, and make sure at least one does not hold in a render of the unchanged templates.
+- Check at least one expectation in the generated files for each distinct outcome of a changed behavior, spread across renders as needed, and make sure at least one does not hold in a render of the unchanged templates.
 - Cover answer boundaries, not just the defaults: `license` `None`, `license_header` `None`, no frameworks, `typescript` without `javascript`, `sass` without `css`, several languages at once, and an invalid answer each changed validator must reject.
 - Keep renders reproducible: pass every answer with `--data` (or `--data-file`) and `--defaults`, into a fresh scratch folder.
 - Inspect the generated files, not just the template diff.

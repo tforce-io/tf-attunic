@@ -66,7 +66,7 @@ When restructuring code without changing its behavior, follow these rules:
 With a test harness, follow these rules when writing and running tests:
 
 - Write one concept per test; split a test whose name needs "and"; prefer behavior-focused names.
-- Write at least three deterministic expectations for each changed behavior, spread across tests as needed, and make sure at least one fails against the unchanged code.
+- Write at least one deterministic expectation for each distinct outcome of a changed behavior, spread across tests as needed, and make sure at least one fails against the unchanged code.
 - Cover boundaries and failure paths (empty, null, limits, invalid input, errors), not just the happy path.
 - Keep arrange, act, and assert visibly distinct through code structure, not comments.
 - Keep results deterministic: no sleeps or timing guesses; unit tests make no real network, filesystem, or clock call, and integration tests use only isolated, disposable resources (temp folders, local containers).

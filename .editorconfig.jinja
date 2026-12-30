@@ -30,9 +30,14 @@ charset = utf-8
 indent_style = space
 
 {% set blocks = [] -%}
+{% from 'languages/base-languages.jinja' import base_languages -%}
 {% for language in languages -%}
-{%- set snippet %}{% include 'languages/' ~ language ~ '/.editorconfig.jinja' %}{% endset -%}
+{%- set base_language = base_languages.get(language) -%}
+{%- set included_languages = [base_language, language] if base_language and base_language not in languages else [language] -%}
+{%- for included_language in included_languages -%}
+{%- set snippet %}{% include 'languages/' ~ included_language ~ '/.editorconfig.jinja' %}{% endset -%}
 {% if snippet | trim %}{% set _ = blocks.append(snippet | trim) %}{% endif -%}
+{%- endfor -%}
 {%- endfor -%}
 {{ ((blocks | join('\n\n')) ~ '\n\n' if blocks else '') -}}
 # Project-specific

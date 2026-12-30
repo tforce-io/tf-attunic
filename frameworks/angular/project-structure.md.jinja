@@ -2,7 +2,7 @@
 
 ### Angular-Guideline
 
-- Keep `src/main.ts` as the composition root: `bootstrapApplication`, providers, and nothing else.
+- Keep the composition root in two files: `src/main.ts` calls `bootstrapApplication` and nothing else, and `src/app/app.config.ts` declares the root providers, so a server entry point (`src/main.server.ts`) gets them too.
 - Group each feature under `src/app/<feature>/` with its components, services, guards, and routes colocated (Angular's flat layout, not a type-based tree).
 - Keep `src/app/core/` for singleton services, guards, and interceptors provided once, at the root.
 - Keep `src/app/shared/` for presentational components, directives, and pipes reused by several features, not a dumping ground for unrelated helpers.
@@ -13,11 +13,12 @@
 
 ```
 ├── src/
-│   ├── main.ts               # composition root: bootstrapApplication, providers
+│   ├── main.ts               # calls bootstrapApplication with app.config.ts, nothing else
 │   └── app/
 │       ├── <feature>/        # a feature's components, services, guards, and routes, colocated
 │       ├── core/             # singleton services, guards, interceptors provided once, at the root
 │       ├── shared/           # presentational components, directives, pipes reused by several features
+│       ├── app.config.ts     # root providers (ApplicationConfig)
 │       └── app.routes.ts     # root Routes array; features lazy-load with loadComponent/loadChildren
 <!-- Project-specific / Angular-Layout -->
 ```
@@ -29,7 +30,7 @@ Notes for declaring architecture layers in the `Layer Dependencies` section of `
 - For code built on Angular, this suggestion replaces the TypeScript one: the architecture layer names are the same, with the delivery layer split out of `adapters` as `ui`.
 - Components, directives, and pipes are the delivery layer: they render and adapt, they do not decide.
 - Business rules are plain TypeScript classes or functions with no `@angular/*` import.
-- Declare a repository port beside them as an abstract class, since Angular can't inject by an interface, which TypeScript erases; implement it in a service that injects `HttpClient`, and bind it with `useClass` in `src/main.ts`.
+- Declare a repository port beside them as an abstract class, since Angular can't inject by an interface, which TypeScript erases; implement it in a service that injects `HttpClient`, and bind it with `useClass` in `src/app/app.config.ts`.
 - Guards, interceptors, and resolvers depend on the application layer's ports, never the reverse.
 - Check manually: read the imports of changed files; an inner module importing an outer one is a violation.
 - Prefer passing dependencies in (constructor or `inject()`) over module-level singletons, so an architecture layer boundary can be substituted in tests.
@@ -40,5 +41,5 @@ Notes for declaring architecture layers in the `Layer Dependencies` section of `
 | application | src/app/application | domain | HTTP handlers, framework types |
 | adapters | src/app/adapters; elsewhere, services and interceptors that call `HttpClient` or another external client | application (its ports), domain | business rules |
 | ui | the rest of src/app (features, core, shared) | application, adapters, domain | SQL, external clients |
-| main | src/main.ts | application, adapters, ui, domain | business rules |
+| main | `src/main*.ts`, `src/app/app.config*.ts` | application, adapters, ui, domain | business rules |
 | <!-- Project-specific / Angular-Layer Dependencies --> | | | |

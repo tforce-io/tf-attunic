@@ -62,7 +62,7 @@ To customize the generated files to follow your project, add your rules below th
 | `indent_size`       | `.editorconfig` `[*]` indent size for files whose owner defines none: a whole number of 1 or more, `2` by default (see [Appendix](#indentation)) |
 | `license`           | Open source license (see [Appendix](#supported-licenses)) or `None` |
 | `copyright_holder`  | Copyright holder name (skipped if `license` is `None`)    |
-| `copyright_year`    | Copyright year (skipped if `license` is `None`)           |
+| `copyright_year`    | Copyright year (e.g. `2027`) or range of years (e.g. `2025-2027`), from 1900 to 2099; the current year by default (skipped if `license` is `None`) |
 | `license_header`    | License header style for code files: `Full`, `SPDX`, or `None` (skipped if `license` is `None`) |
 
 ## Template Layout

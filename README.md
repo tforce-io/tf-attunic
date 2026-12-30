@@ -37,10 +37,10 @@ To customize the generated files to follow your project, add your rules below th
   - In Markdown, it is an HTML comment on a line of its own: `<!-- Project-specific / <Section> -->`.
   - In a table that ends a section, it is a row of its own, with the comment in its first cell.
   - In a fenced layout tree that ends a section, it is an additional item of the tree, on a line of its own before its closing fence; ignore that item when reading the tree: it is not part of the tree's content.
-  - In `.editorconfig` / `.gitignore`, it is a plain `# Project-specific` comment; these files have no sections, so it ends the template-owned content of the whole file.
+  - In `.editorconfig` / `.gitattributes` / `.gitignore`, it is a plain `# Project-specific` comment; these files have no sections, so it ends the template-owned content of the whole file.
 - A file with markers holds two kinds of content:
   - Project-owned: the content below a marker, where you add your customizations:
-    - It runs down to the end of the file or the next Markdown heading that has as many or fewer `#` than the marker's section heading or has a marker of its own; in `.editorconfig` / `.gitignore`, it runs to the end of the file.
+    - It runs down to the end of the file or the next Markdown heading that has as many or fewer `#` than the marker's section heading or has a marker of its own; in `.editorconfig` / `.gitattributes` / `.gitignore`, it runs to the end of the file.
     - Give any heading you add more `#` than the marker's section heading; a heading with as many or fewer `#` ends the project-owned content.
     - Add table rows below the table's marker row, in the same table.
     - Add tree items below the tree's marker line, in the same layout tree.
@@ -57,6 +57,7 @@ To customize the generated files to follow your project, add your rules below th
 | `languages`         | Language(s) of the project; multi-select                  |
 | `frameworks`        | Framework(s) of the project; multi-select; shown only when a selected language has supported frameworks |
 | `charset`           | `.editorconfig` `[*]` charset for files whose owner defines none: `utf-8` (default), `utf-8-bom`, `latin1`, `utf-16be`, or `utf-16le` (see [Appendix](#charset)) |
+| `end_of_line`       | `.editorconfig` `[*]` line ending, also the one Git checks files out with (`.gitattributes`), for files whose owner defines none: `lf` (default) or `crlf` (see [Appendix](#line-endings)) |
 | `indent_style`      | `.editorconfig` `[*]` indent style for files whose owner defines none: `tab` (default) or `space` (see [Appendix](#indentation)) |
 | `indent_size`       | `.editorconfig` `[*]` indent size for files whose owner defines none: a whole number of 1 or more, `2` by default (see [Appendix](#indentation)) |
 | `license`           | Open source license (see [Appendix](#supported-licenses)) or `None` |
@@ -75,6 +76,7 @@ To customize the generated files to follow your project, add your rules below th
 ├── licenses/                  # license text fragments, license notice fragments, included by LICENSE.jinja / COPYING*.jinja / .agents/license-header.md.jinja (not copied)
 ├── .copier-answers.yml.jinja  # renders .copier-answers.yml (required by copier update)
 ├── .editorconfig.jinja        # general editor formatting rules + language fragment included before the Project-specific marker
+├── .gitattributes.jinja       # line endings Git checks files out with, matching .editorconfig + language fragment included before the Project-specific marker
 ├── .gitignore.jinja           # general ignore rules + language and framework fragments included before the Project-specific marker
 ├── AGENTS.md                  # agents' entry point of this repository itself; maintained manually, not copied
 ├── AGENTS.md.jinja            # entry point for AI agents in downstream projects
@@ -106,6 +108,7 @@ Only `context.md`, `memory.md`, and `question.md` are committed; every other `.m
 | Fragment                         | Included by                              |
 |----------------------------------|------------------------------------------|
 | `.editorconfig.jinja`            | `.editorconfig.jinja`                    |
+| `.gitattributes.jinja`           | `.gitattributes.jinja`                   |
 | `.gitignore.jinja`               | `.gitignore.jinja`                       |
 | `coding-conventions.md.jinja`    | `.agents/coding-conventions.md.jinja`    |
 | `development-guideline.md.jinja` | `.agents/development-guideline.md.jinja` |
@@ -113,7 +116,7 @@ Only `context.md`, `memory.md`, and `question.md` are committed; every other `.m
 
 General sections live in the root templates; each root template `{% include %}`s the language fragment of every language selected in the multi-select `languages` answer (in the question's choices order). These fragments are never copied into downstream projects.
 
-TypeScript builds on JavaScript, and Sass on CSS: when `typescript` is selected without `javascript`, or `sass` without `css`, the `.editorconfig.jinja`, `.gitignore.jinja`, `coding-conventions.md.jinja`, and `development-guideline.md.jinja` fragments of the base language are included right before those of the language built on it; the `typescript` and `sass` fragments hold only what their language adds or overrides, and state that their rules win where the two conflict.
+TypeScript builds on JavaScript, and Sass on CSS: when `typescript` is selected without `javascript`, or `sass` without `css`, the `.editorconfig.jinja`, `.gitattributes.jinja`, `.gitignore.jinja`, `coding-conventions.md.jinja`, and `development-guideline.md.jinja` fragments of the base language are included right before those of the language built on it; the `typescript` and `sass` fragments hold only what their language adds or overrides, and state that their rules win where the two conflict.
 
 ### Framework Fragments (`frameworks/<framework>/`)
 
@@ -152,7 +155,7 @@ Next.js builds on React: a validator on the `frameworks` question rejects `nextj
 - Keep the marker convention from the [Customize](#customize) section above in every new Markdown template, including the fragments in `languages/<language>/` and `frameworks/<framework>/`; files without sections, such as the license renderers, take none (see `AGENTS.md`'s Coding Conventions).
 - Keep the marker text byte-identical across versions; Copier matches on this line as diff context, so even a whitespace or punctuation change can break the anchor and produce spurious conflicts.
 - Only change content above the `<!-- Project-specific / ... -->` or `# Project-specific` marker in each section.
-- To add a new language, create `languages/<language>/` with all the fragments listed above and add `<language>` to the `languages` question's choices (an array multiselect) in `copier.yml`; declare its owner-defined indentation, and `charset = utf-8` where its owner or its maintained implementations require UTF-8, in its `.editorconfig.jinja` and list them under [Charset](#charset) and [Indentation](#indentation); add its line-comment token to `line_comment_tokens` in `.agents/license-header.md.jinja` if it has line comments, otherwise its block-comment delimiters to `block_comment_tokens`; if it builds on another language, map it to that base language in `languages/base-languages.jinja`; and add the code to [Supported Languages](#supported-languages) and to the language lists in `AGENTS.md`'s Technical Specifications and Naming Conventions.
+- To add a new language, create `languages/<language>/` with all the fragments listed above and add `<language>` to the `languages` question's choices (an array multiselect) in `copier.yml`; declare its owner-defined indentation, and `charset = utf-8` where its owner or its maintained implementations require UTF-8, in its `.editorconfig.jinja` and list them under [Charset](#charset) and [Indentation](#indentation); declare its owner-defined line ending in both its `.editorconfig.jinja` and its `.gitattributes.jinja` and list it under [Line Endings](#line-endings); add its line-comment token to `line_comment_tokens` in `.agents/license-header.md.jinja` if it has line comments, otherwise its block-comment delimiters to `block_comment_tokens`; if it builds on another language, map it to that base language in `languages/base-languages.jinja`; and add the code to [Supported Languages](#supported-languages) and to the language lists in `AGENTS.md`'s Technical Specifications and Naming Conventions.
 - To add a new framework, create `frameworks/<framework>/` with all the fragments listed above and add `<framework>` to the `frameworks` question's dynamic choices in `copier.yml`, in alphabetical order, under a condition naming every language it supports (for a language without frameworks yet, also add it to the question's `when` condition); if it builds on another framework, reject it without that base framework in the question's `validator`; then add the code to [Supported Frameworks](#supported-frameworks) and to the framework lists in `AGENTS.md`'s Technical Specifications and Naming Conventions.
 - To add a new license, update `copier.yml` (choices, `_exclude` branches), create the `licenses/<id>.jinja` and `licenses/<id>-notice.jinja` fragments, update the `LICENSE.jinja` / `COPYING.jinja` includes, and update the README's License File Mapping table and Supported Licenses list, the license list in `AGENTS.md`'s Technical Specifications, and the license names in the `LICENSE.jinja` / `COPYING.jinja` Layout comments of both `AGENTS.md` and this README, in the same commit.
 - Never move or re-point a published tag; ship corrections as a new tag instead.
@@ -205,7 +208,7 @@ Reference for `.editorconfig`: `charset = utf-8` is declared for every file this
 
 | Files | `charset` | Defined by |
 |-------|-----------|------------|
-| Generated by this template: `.agents/**`, `.attunic/**`, `.copier-answers.yml`, `.editorconfig`, `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `COPYING`, `COPYING.LESSER`, `LICENSE` | `utf-8` | This template: Copier writes rendered files as UTF-8; `.editorconfig` also by the [EditorConfig specification, File Format](https://spec.editorconfig.org/#file-format) |
+| Generated by this template: `.agents/**`, `.attunic/**`, `.copier-answers.yml`, `.editorconfig`, `.gitattributes`, `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `COPYING`, `COPYING.LESSER`, `LICENSE` | `utf-8` | This template: Copier writes rendered files as UTF-8; `.editorconfig` also by the [EditorConfig specification, File Format](https://spec.editorconfig.org/#file-format) |
 | Go: `*.go`, `go.mod`, `go.work` | `utf-8` | [Go spec, Source code representation](https://go.dev/ref/spec#Source_code_representation), [`go.mod` files](https://go.dev/ref/mod#go-mod-file), [`go.work` files](https://go.dev/ref/mod#go-work-file) |
 | JavaScript: `*.cjs`, `*.js`, `*.jsx`, `*.mjs` | `utf-8` | This template: Node.js reads source files as UTF-8 ([module loader](https://github.com/nodejs/node/blob/main/lib/internal/modules/cjs/loader.js)), and browsers decode module scripts as UTF-8 ([HTML Standard, fetch a single module script](https://html.spec.whatwg.org/multipage/webappapis.html#fetch-a-single-module-script)) |
 | JSON: `*.json` | `utf-8` | [RFC 8259, 8.1 Character Encoding](https://www.rfc-editor.org/rfc/rfc8259#section-8.1) |
@@ -247,6 +250,26 @@ Reference for `.editorconfig`: every `indent_style` or `indent_size` a language 
 | Everything else, e.g. CSS, Sass, JavaScript, TypeScript, Shell, Text, JSON, TOML | `tab` (default) | `2` (default) | No owner rule |
 
 Swift's section follows swift-format's default over Xcode's editor default of 4 spaces: swift-format is the toolchain's own formatter, so it is the owner rule.
+
+### Line Endings
+
+Reference for `.editorconfig` and `.gitattributes`: `end_of_line` sets the line ending an editor writes, `eol` the one Git checks out, and the two always agree; every line ending an owner defines is declared explicitly, whatever the `end_of_line` answer; everything else falls back to the default set by that answer, `lf` by default.
+
+| Files | Line ending | Defined by |
+|-------|-------------|------------|
+| Generated by this template: `.agents/**`, `.attunic/**`, `.copier-answers.yml`, `.editorconfig`, `.gitattributes`, `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `COPYING`, `COPYING.LESSER`, `LICENSE` | `lf` | This template: Copier writes rendered files with LF, so in a CRLF checkout an update would make `git status` list unchanged files as modified |
+| Batch: `*.bat`, `*.cmd` | `crlf` | This template: `cmd.exe` can miss a label in a file with LF line endings |
+| Go: `*.go`, `go.mod`, `go.work` | `lf` | [gofmt](https://pkg.go.dev/cmd/gofmt), [`go mod edit -fmt`](https://go.dev/ref/mod#go-mod-edit), [`go work edit -fmt`](https://go.dev/ref/mod#go-work-edit): each rewrites CRLF as LF |
+| PHP: `*.php` | `lf` | [PER Coding Style, 2.2 Files](https://www.php-fig.org/per/coding-style/#22-files) |
+| Shell: `*.bash`, `*.sh` | `lf` | This template: Bash reads the CR as part of a line's last word, which breaks a script with CRLF |
+| Swift: `*.swift` | `lf` | [swift-format](https://github.com/swiftlang/swift-format/blob/main/Sources/SwiftFormat/PrettyPrint/PrettyPrintBuffer.swift) writes only LF |
+| Everything else, e.g. CSS, JavaScript, Python, Rust, and Markdown outside the generated files | the `end_of_line` answer (`lf` by default) | No owner rule |
+
+Without `.gitattributes`, each clone's `core.autocrlf` decides: with `true`, Git checks LF files out as CRLF. `text=auto` leaves the files Git detects as binary, UTF-16 text included, unchanged. The batch rules set no `text`, which would report a file already committed with CRLF as modified.
+
+With `crlf`, a script that Linux or macOS runs through its shebang fails, because the CR becomes part of the interpreter's name. A project that runs such scripts, Python ones or ones without an extension (e.g. `bin/deploy`) included, declares them `lf` below `# Project-specific` in both files.
+
+A project that adopts `.gitattributes` or changes the answer keeps its working files as they are until Git checks them out again, and the files it committed with CRLF until it runs `git add --renormalize .`.
 
 ## Attributions
 

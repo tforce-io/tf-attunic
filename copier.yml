@@ -104,6 +104,14 @@ charset:
     - latin1
   default: utf-8
 
+end_of_line:
+  type: str
+  help: "Which line ending should .editorconfig and .gitattributes declare for files whose owner defines none?"
+  choices:
+    - lf
+    - crlf
+  default: lf
+
 indent_style:
   type: str
   help: "Which indent style should .editorconfig declare for files whose owner defines none?"

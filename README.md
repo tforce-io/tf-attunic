@@ -150,6 +150,10 @@ Next.js builds on React: a validator on the `frameworks` question rejects `nextj
 | `AGPL-3.0-only`    | `COPYING`                    |
 | `AGPL-3.0-or-later`| `COPYING`                    |
 
+The GPL, LGPL, AGPL, Apache, and MPL files are the license owners' texts, verbatim. They don't name the copyright holder and year: for GPL, LGPL, AGPL, and Apache, only the `Full` license header does; for MPL, no generated header does.
+
+For GPL, LGPL, and AGPL, the `-only` and `-or-later` choices generate the same license files; only the license header states which one applies. Use the `Full` or `SPDX` header, or state the choice in the project's own README: when a project specifies no version, these licenses let recipients choose any published one.
+
 ## Maintain the Template
 
 - Keep the marker convention from the [Customize](#customize) section above in every new Markdown template, including the fragments in `languages/<language>/` and `frameworks/<framework>/`; files without sections, such as the license renderers, take none (see `AGENTS.md`'s Coding Conventions).

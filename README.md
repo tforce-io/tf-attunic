@@ -70,6 +70,7 @@ To customize the generated files to follow your project, add your rules below th
 ├── .agents/                   # shared AI agent guides copied into downstream projects
 ├── .attunic/                  # project memory (see Project Memory section below)
 ├── frameworks/<framework>/    # framework-specific content, included by the root templates above, one folder per supported framework (not copied)
+├── languages/base-languages.jinja  # base language of each language built on another; imported by the root templates (not copied)
 ├── languages/<language>/      # language-specific content, included by the root templates above, one folder per supported language (not copied)
 ├── licenses/                  # license text fragments, license notice fragments, included by LICENSE.jinja / COPYING*.jinja / .agents/license-header.md.jinja (not copied)
 ├── .copier-answers.yml.jinja  # renders .copier-answers.yml (required by copier update)
@@ -112,7 +113,7 @@ Only `context.md`, `memory.md`, and `question.md` are committed; every other `.m
 
 General sections live in the root templates; each root template `{% include %}`s the language fragment of every language selected in the multi-select `languages` answer (in the question's choices order). These fragments are never copied into downstream projects.
 
-TypeScript builds on JavaScript, and Sass on CSS: when `typescript` is selected without `javascript`, or `sass` without `css`, the `.gitignore.jinja`, `coding-conventions.md.jinja`, and `development-guideline.md.jinja` fragments of the base language are included right before those of the language built on it; the `typescript` and `sass` fragments hold only what their language adds or overrides, and state that their rules win where the two conflict.
+TypeScript builds on JavaScript, and Sass on CSS: when `typescript` is selected without `javascript`, or `sass` without `css`, the `.editorconfig.jinja`, `.gitignore.jinja`, `coding-conventions.md.jinja`, and `development-guideline.md.jinja` fragments of the base language are included right before those of the language built on it; the `typescript` and `sass` fragments hold only what their language adds or overrides, and state that their rules win where the two conflict.
 
 ### Framework Fragments (`frameworks/<framework>/`)
 
@@ -151,7 +152,7 @@ Next.js builds on React: a validator on the `frameworks` question rejects `nextj
 - Keep the marker convention from the [Customize](#customize) section above in every new Markdown template, including the fragments in `languages/<language>/` and `frameworks/<framework>/`; files without sections, such as the license renderers, take none (see `AGENTS.md`'s Coding Conventions).
 - Keep the marker text byte-identical across versions; Copier matches on this line as diff context, so even a whitespace or punctuation change can break the anchor and produce spurious conflicts.
 - Only change content above the `<!-- Project-specific / ... -->` or `# Project-specific` marker in each section.
-- To add a new language, create `languages/<language>/` with all the fragments listed above and add `<language>` to the `languages` question's choices (an array multiselect) in `copier.yml`; declare its owner-defined indentation, and `charset = utf-8` where its owner or its maintained implementations require UTF-8, in its `.editorconfig.jinja` and list them under [Charset](#charset) and [Indentation](#indentation); add its line-comment token to `line_comment_tokens` in `.agents/license-header.md.jinja` if it has line comments, otherwise its block-comment delimiters to `block_comment_tokens`; if it builds on another language, map it to that base language in `base_languages` in `.gitignore.jinja`, `.agents/coding-conventions.md.jinja`, and `.agents/development-guideline.md.jinja`; and add the code to [Supported Languages](#supported-languages) and to the language lists in `AGENTS.md`'s Technical Specifications and Naming Conventions.
+- To add a new language, create `languages/<language>/` with all the fragments listed above and add `<language>` to the `languages` question's choices (an array multiselect) in `copier.yml`; declare its owner-defined indentation, and `charset = utf-8` where its owner or its maintained implementations require UTF-8, in its `.editorconfig.jinja` and list them under [Charset](#charset) and [Indentation](#indentation); add its line-comment token to `line_comment_tokens` in `.agents/license-header.md.jinja` if it has line comments, otherwise its block-comment delimiters to `block_comment_tokens`; if it builds on another language, map it to that base language in `languages/base-languages.jinja`; and add the code to [Supported Languages](#supported-languages) and to the language lists in `AGENTS.md`'s Technical Specifications and Naming Conventions.
 - To add a new framework, create `frameworks/<framework>/` with all the fragments listed above and add `<framework>` to the `frameworks` question's dynamic choices in `copier.yml`, in alphabetical order, under a condition naming every language it supports (for a language without frameworks yet, also add it to the question's `when` condition); if it builds on another framework, reject it without that base framework in the question's `validator`; then add the code to [Supported Frameworks](#supported-frameworks) and to the framework lists in `AGENTS.md`'s Technical Specifications and Naming Conventions.
 - To add a new license, update `copier.yml` (choices, `_exclude` branches), create the `licenses/<id>.jinja` and `licenses/<id>-notice.jinja` fragments, update the `LICENSE.jinja` / `COPYING.jinja` includes, and update the README's License File Mapping table and Supported Licenses list, the license list in `AGENTS.md`'s Technical Specifications, and the license names in the `LICENSE.jinja` / `COPYING.jinja` Layout comments of both `AGENTS.md` and this README, in the same commit.
 - Never move or re-point a published tag; ship corrections as a new tag instead.
@@ -200,25 +201,31 @@ Next.js builds on React: a validator on the `frameworks` question rejects `nextj
 
 ### Charset
 
-Reference for `.editorconfig`: `charset = utf-8` is declared for every file this template generates, every format whose owner mandates UTF-8, Sass, and shell scripts, whatever the `charset` answer; everything else falls back to the `[*]` default set by the `charset` answer, `utf-8` by default.
+Reference for `.editorconfig`: `charset = utf-8` is declared for every file this template generates, every format whose owner mandates UTF-8, and every language whose maintained implementations need it (JavaScript, Python, Sass, Shell, Swift, and TypeScript), whatever the `charset` answer; everything else falls back to the `[*]` default set by the `charset` answer, `utf-8` by default.
 
 | Files | `charset` | Defined by |
 |-------|-----------|------------|
 | Generated by this template: `.agents/**`, `.attunic/**`, `.copier-answers.yml`, `.editorconfig`, `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `COPYING`, `COPYING.LESSER`, `LICENSE` | `utf-8` | This template: Copier writes rendered files as UTF-8; `.editorconfig` also by the [EditorConfig specification, File Format](https://spec.editorconfig.org/#file-format) |
 | Go: `*.go`, `go.mod`, `go.work` | `utf-8` | [Go spec, Source code representation](https://go.dev/ref/spec#Source_code_representation), [`go.mod` files](https://go.dev/ref/mod#go-mod-file), [`go.work` files](https://go.dev/ref/mod#go-work-file) |
+| JavaScript: `*.cjs`, `*.js`, `*.jsx`, `*.mjs` | `utf-8` | This template: Node.js reads source files as UTF-8 ([module loader](https://github.com/nodejs/node/blob/main/lib/internal/modules/cjs/loader.js)), and browsers decode module scripts as UTF-8 ([HTML Standard, fetch a single module script](https://html.spec.whatwg.org/multipage/webappapis.html#fetch-a-single-module-script)) |
 | JSON: `*.json` | `utf-8` | [RFC 8259, 8.1 Character Encoding](https://www.rfc-editor.org/rfc/rfc8259#section-8.1) |
 | PHP: `*.php` | `utf-8` | [PSR-1, 2.2 Character Encoding](https://www.php-fig.org/psr/psr-1/#22-character-encoding) |
+| Python: `*.py`, `*.pyi` | `utf-8` | This template: Python reads a file without an encoding declaration as UTF-8 ([Encoding declarations](https://docs.python.org/3/reference/lexical_analysis.html#encoding-declarations)) |
 | Rust: `*.rs` | `utf-8` | [The Rust Reference, Source encoding](https://doc.rust-lang.org/reference/input-format.html#source-encoding) |
 | Sass: `*.sass`, `*.scss` | `utf-8` | This template: Dart Sass reads only UTF-8 ([Sass, Input Encoding](https://sass-lang.com/documentation/syntax/parsing/#input-encoding)) |
 | Shell: `*.bash`, `*.sh` | `utf-8` | This template: a BOM or UTF-16 hides the shebang ([execve(2)](https://man7.org/linux/man-pages/man2/execve.2.html)) |
+| Swift: `*.swift` | `utf-8` | This template: the compiler accepts only UTF-8 ([parser diagnostics](https://github.com/swiftlang/swift/blob/main/include/swift/AST/DiagnosticsParse.def)) |
 | TOML: `*.toml` | `utf-8` | [TOML, Preliminaries](https://toml.io/en/v1.1.0#preliminaries) |
-| Everything else, e.g. CSS, JavaScript, TypeScript, PowerShell, Python, Swift, Text, YAML, and Markdown outside the generated files | the `charset` answer (`utf-8` by default) | No owner mandate |
+| TypeScript: `*.cts`, `*.mts`, `*.ts`, `*.tsx` | `utf-8` | This template: Node.js reads source files as UTF-8, as for JavaScript |
+| Everything else, e.g. CSS, PowerShell, Text, YAML, and Markdown outside the generated files | the `charset` answer (`utf-8` by default) | No owner mandate |
 
 PHP's section also keeps a BOM out of the output: PSR-1 requires UTF-8 without BOM, and a BOM before `<?php` is sent as output.
 
 Sass's section follows its implementations, not its format: the format also decodes UTF-16 and an ASCII `@charset` rule, which LibSass and Ruby Sass implemented, but both have reached end of life, and Dart Sass, the one left, "currently only supports the UTF-8 encoding"; a stylesheet in another charset does not compile.
 
 Shell's section keeps the shebang working: [execve(2)](https://man7.org/linux/man-pages/man2/execve.2.html) runs a script's interpreter only when its first line starts with `#!`, and a BOM or UTF-16 puts other bytes first. A script without an extension (e.g. `bin/deploy`) matches no glob and falls back to the `charset` answer.
+
+The JavaScript, Python, Swift, and TypeScript sections follow their implementations too, since no owner mandates UTF-8: Node.js and Python fail on UTF-16, and in `latin1` Node.js garbles non-ASCII text while Python rejects it; Swift's compiler rejects both. TypeScript's own compiler reads UTF-16, but Node.js does not. They declare `utf-8`, not `utf-8-bom`, because a BOM hides a script's shebang. A project that keeps such files in another charset (e.g. Python files with an encoding declaration) adds its own section for them below `# Project-specific`, which wins.
 
 PowerShell is left to the answer: PSScriptAnalyzer's [UseBOMForUnicodeEncodedFile](https://learn.microsoft.com/en-us/powershell/utility-modules/psscriptanalyzer/rules/usebomforunicodeencodedfile) asks for a BOM in non-ASCII files only, a condition EditorConfig cannot express.
 

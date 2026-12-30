@@ -1,0 +1,29 @@
+* text=auto eol={{ end_of_line }}
+
+.agents/** eol=lf
+.attunic/** eol=lf
+.copier-answers.yml eol=lf
+.editorconfig eol=lf
+.gitattributes eol=lf
+.gitignore eol=lf
+AGENTS.md eol=lf
+CLAUDE.md eol=lf
+COPYING eol=lf
+COPYING.LESSER eol=lf
+LICENSE eol=lf
+
+*.bat eol=crlf
+*.cmd eol=crlf
+
+{% set blocks = [] -%}
+{% from 'languages/base-languages.jinja' import base_languages -%}
+{% for language in languages -%}
+{%- set base_language = base_languages.get(language) -%}
+{%- set included_languages = [base_language, language] if base_language and base_language not in languages else [language] -%}
+{%- for included_language in included_languages -%}
+{%- set snippet %}{% include 'languages/' ~ included_language ~ '/.gitattributes.jinja' %}{% endset -%}
+{% if snippet | trim %}{% set _ = blocks.append(snippet | trim) %}{% endif -%}
+{%- endfor -%}
+{%- endfor -%}
+{{ ((blocks | join('\n\n')) ~ '\n\n' if blocks else '') -}}
+# Project-specific

@@ -47,7 +47,7 @@ project_name:
   type: str
   help: "What is the name of this project?"
   validator: >-
-    {% if not (project_name | regex_search('^[A-Za-z][A-Za-z0-9_. -]*$')) %}
+    {% if not (project_name | regex_search('^[A-Za-z][A-Za-z0-9_. -]*\\Z')) %}
     Start with a letter; use only letters, digits, spaces, dots, dashes, and underscores.
     {% endif %}
 
@@ -153,12 +153,21 @@ copyright_holder:
   type: str
   help: "Who is the copyright holder (person or organization)?"
   when: "{{ license != 'None' }}"
+  validator: >-
+    {% if not (copyright_holder | trim) %}
+    Enter the name of the copyright holder.
+    {% endif %}
 
 copyright_year:
-  type: int
-  help: "What year should be used in the copyright notice?"
+  type: str
+  help: "What year or range of years should be used in the copyright notice (e.g. 2027 or 2025-2027)?"
   when: "{{ license != 'None' }}"
-  default: 2025
+  default: "{{ '%Y' | strftime }}"
+  validator: >-
+    {% if not (copyright_year | regex_search('^(19|20)[0-9]{2}(-(19|20)[0-9]{2})?\\Z'))
+    or ('-' in copyright_year and copyright_year[:4] >= copyright_year[5:]) %}
+    Enter a year (e.g. 2027) or a range with the earlier year first (e.g. 2025-2027), from 1900 to 2099.
+    {% endif %}
 
 license_header:
   type: str

@@ -3,7 +3,6 @@
 ### Rust-Guideline
 
 - Keep `src/main.rs` or `src/bin/*.rs` thin: parse arguments, build the dependency graph, run.
-- Give each concept its own module under `src/`, re-exported from `lib.rs`.
 - Split a multi-purpose binary into workspace crates along actor lines (a domain crate, an application crate, adapter crates), never one crate that several teams edit for unrelated reasons.
 - Keep unit tests beside their code in `#[cfg(test)] mod tests`; keep integration tests of the public API under `tests/`.
 <!-- Project-specific / Rust-Guideline -->
